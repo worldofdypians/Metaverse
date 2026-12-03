@@ -2383,7 +2383,7 @@ const NewDailyBonus = ({
       ) {
         setMessage("notsupported");
       }
-    } 
+    }
     // else if (chain === "vanar") {
     //   if (window.WALLET_TYPE !== "binance") {
     //     if (!email) {
@@ -2848,21 +2848,21 @@ const NewDailyBonus = ({
                       ? totalPoints
                       : chain === "core"
                         ? totalCorePoints
-                          : chain === "manta"
-                            ? totalMantaPoints
-                            : chain === "base"
-                              ? totalBasePoints
-                              : chain === "taiko"
-                                ? totalTaikoPoints
-                                // : chain === "vanar"
+                        : chain === "manta"
+                          ? totalMantaPoints
+                          : chain === "base"
+                            ? totalBasePoints
+                            : chain === "taiko"
+                              ? totalTaikoPoints
+                              : // : chain === "vanar"
                                 //   ? totalVanarPoints
-                                  : // : chain === "matchain"
-                                    // ? totalMatPoints
-                                    chain === "sei"
-                                    ? totalSeiPoints
-                                    : // : chain === "taraxa"
-                                      // ? totalTaraxaPoints
-                                      totalSkalePoints,
+                                // : chain === "matchain"
+                                // ? totalMatPoints
+                                chain === "sei"
+                                ? totalSeiPoints
+                                : // : chain === "taraxa"
+                                  // ? totalTaraxaPoints
+                                  totalSkalePoints,
                     0,
                   )}{" "}
                 </h6>
@@ -2875,21 +2875,21 @@ const NewDailyBonus = ({
                       ? totalStars
                       : chain === "core"
                         ? totalCoreStars
-                          : chain === "manta"
-                            ? totalMantaStars
-                            : chain === "base"
-                              ? totalBaseStars
-                              : chain === "taiko"
-                                ? totalTaikoStars
-                                // : chain === "vanar"
+                        : chain === "manta"
+                          ? totalMantaStars
+                          : chain === "base"
+                            ? totalBaseStars
+                            : chain === "taiko"
+                              ? totalTaikoStars
+                              : // : chain === "vanar"
                                 //   ? totalVanarStars
-                                  : // : chain === "matchain"
-                                    // ? totalMatStars
-                                    chain === "sei"
-                                    ? totalSeiStars
-                                    : // : chain === "taraxa"
-                                      // ? totalTaraxaStars
-                                      totalSkaleStars,
+                                // : chain === "matchain"
+                                // ? totalMatStars
+                                chain === "sei"
+                                ? totalSeiStars
+                                : // : chain === "taraxa"
+                                  // ? totalTaraxaStars
+                                  totalSkaleStars,
                     0,
                   )}{" "}
                 </h6>
@@ -2905,21 +2905,21 @@ const NewDailyBonus = ({
                       ? totalUsd
                       : chain === "core"
                         ? totalCoreUsd
-                          : chain === "manta"
-                            ? totalMantaUsd
-                            : chain === "base"
-                              ? totalBaseUsd
-                              : chain === "taiko"
-                                ? totalTaikoUsd
-                                // : chain === "vanar"
+                        : chain === "manta"
+                          ? totalMantaUsd
+                          : chain === "base"
+                            ? totalBaseUsd
+                            : chain === "taiko"
+                              ? totalTaikoUsd
+                              : // : chain === "vanar"
                                 //   ? totalVanarUsd
-                                  : // : chain === "matchain"
-                                    // ? totalMatUsd
-                                    chain === "sei"
-                                    ? totalSeiUsd
-                                    : // : chain === "taraxa"
-                                      // ? totalTaraxaUsd
-                                      totalSkaleUsd,
+                                // : chain === "matchain"
+                                // ? totalMatUsd
+                                chain === "sei"
+                                ? totalSeiUsd
+                                : // : chain === "taraxa"
+                                  // ? totalTaraxaUsd
+                                  totalSkaleUsd,
                     2,
                   )}{" "}
                 </h6>
@@ -4089,7 +4089,7 @@ const NewDailyBonus = ({
                             </div>
                           </div>
                         </div>
-                         <div className={`position-relative chain-item w-100`}>
+                        <div className={`position-relative chain-item w-100`}>
                           <img
                             src={
                               "https://cdn.worldofdypians.com/wod/comingSoon3.png"
@@ -4107,7 +4107,7 @@ const NewDailyBonus = ({
                             </div>
                           </div>
                         </div>
-                         <div className={`position-relative chain-item w-100`}>
+                        <div className={`position-relative chain-item w-100`}>
                           <img
                             src={
                               "https://cdn.worldofdypians.com/wod/comingSoon3.png"
@@ -4752,7 +4752,7 @@ const NewDailyBonus = ({
 
                                 const specialStandardChestIds = new Set(
                                   uniqueRemainingStandardChests
-                                    .filter((_, idx) => [1, 5, 7].includes(idx))
+                                    .filter((_, idx) => [1, 5].includes(idx))
                                     .map((c) => c.chestId),
                                 );
 
@@ -5352,137 +5352,196 @@ const NewDailyBonus = ({
                                           }
                                         />
                                       ))
-                                  // : chain === "vanar"
-                                  //   ? allVanarChests &&
-                                  //     allVanarChests.length > 0
-                                  //     ? allVanarChests.map((item, index) => (
-                                  //         <NewChestItem
-                                  //           closeDaily={onclose}
-                                  //           openKickstarter={openKickstarter}
-                                  //           coinbase={coinbase}
-                                  //           claimingChest={claimingChest}
-                                  //           setClaimingChest={setClaimingChest}
-                                  //           buyNftPopup={buyNftPopup}
-                                  //           chainId={chainId}
-                                  //           image={taikoImages[index]} //RETURN HERE
-                                  //           chain={chain}
-                                  //           key={index}
-                                  //           item={item}
-                                  //           username={username}
-                                  //           // openChest={openChest}
-                                  //           selectedChest={selectedChest}
-                                  //           isPremium={isPremium}
-                                  //           onClaimRewards={(value) => {
-                                  //             console.log("vanar", value);
-                                  //             // setRewardData(value);
-                                  //             setLiveRewardData(value);
-                                  //             onVanarChestClaimed();
-                                  //             showLiveRewardData(value);
-                                  //             setIsActive(item.chestId);
-                                  //             setIsActiveIndex(index + 1);
-                                  //           }}
-                                  //           handleShowRewards={(
-                                  //             value,
-                                  //             value2,
-                                  //           ) => {
-                                  //             showSingleRewardDataVanar(
-                                  //               value,
-                                  //               value2,
-                                  //             );
-                                  //             setIsActive(value);
-                                  //             setIsActiveIndex(index + 1);
-                                  //           }}
-                                  //           onLoadingChest={(value) => {
-                                  //             // setDisable(value);
-                                  //           }}
-                                  //           onChestStatus={(val) => {
-                                  //             setMessage(val);
-                                  //           }}
-                                  //           address={address}
-                                  //           email={email}
-                                  //           rewardTypes={item.chestType?.toLowerCase()}
-                                  //           chestId={item.chestId}
-                                  //           chestIndex={index + 1}
-                                  //           open={item.isOpened}
-                                  //           disableBtn={disable}
-                                  //           isActive={isActive}
-                                  //           isActiveIndex={isActiveIndex}
-                                  //           dummypremiumChests={
-                                  //             dummypremiumChests[index - 10]
-                                  //               ?.closedImg
-                                  //           }
-                                  //         />
-                                  //       ))
-                                  //     : window
-                                  //         .range(0, 19)
-                                  //         .map((item, index) => (
-                                  //           <NewChestItem
-                                  //             closeDaily={onclose}
-                                  //             openKickstarter={openKickstarter}
-                                  //             coinbase={coinbase}
-                                  //             claimingChest={claimingChest}
-                                  //             setClaimingChest={
-                                  //               setClaimingChest
-                                  //             }
-                                  //             buyNftPopup={buyNftPopup}
-                                  //             chainId={chainId}
-                                  //             chain={chain}
-                                  //             key={index}
-                                  //             item={item}
-                                  //             username={username}
-                                  //             image={taikoImages[index]}
-                                  //             // openChest={openChest}
-                                  //             selectedChest={selectedChest}
-                                  //             isPremium={isPremium}
-                                  //             onClaimRewards={(value) => {
-                                  //               // setRewardData(value);
-                                  //               setLiveRewardData(value);
-                                  //               onVanarChestClaimed();
-                                  //               showLiveRewardData(value);
-                                  //               setIsActive(item.chestId);
-                                  //               // setIsActiveIndex(index + 1);
-                                  //             }}
-                                  //             handleShowRewards={(
-                                  //               value,
-                                  //               value2,
-                                  //             ) => {
-                                  //               showSingleRewardDataVanar(
-                                  //                 value,
-                                  //                 value2,
-                                  //               );
-                                  //               setIsActive(value);
-                                  //               // setIsActiveIndex(index + 1);
-                                  //             }}
-                                  //             onLoadingChest={(value) => {
-                                  //               // setDisable(value);
-                                  //             }}
-                                  //             onChestStatus={(val) => {
-                                  //               setMessage(val);
-                                  //             }}
-                                  //             address={address}
-                                  //             email={email}
-                                  //             rewardTypes={
-                                  //               index + 1 <= 10
-                                  //                 ? "standard"
-                                  //                 : "premium"
-                                  //             }
-                                  //             chestId={item.chestId}
-                                  //             chestIndex={index + 1}
-                                  //             open={item.opened}
-                                  //             disableBtn={true}
-                                  //             isActive={isActive}
-                                  //             openChest={() => {
-                                  //               console.log("test");
-                                  //             }}
-                                  //             dummypremiumChests={
-                                  //               dummypremiumChests[index - 10]
-                                  //                 ?.closedImg
-                                  //             }
-                                  //           />
-                                  //         ))
-                                    : chain === "sei"
-                                      ? allSeiChests && allSeiChests.length > 0
-                                        ? allSeiChests.map((item, index) => (
+                                  : // : chain === "vanar"
+                                    //   ? allVanarChests &&
+                                    //     allVanarChests.length > 0
+                                    //     ? allVanarChests.map((item, index) => (
+                                    //         <NewChestItem
+                                    //           closeDaily={onclose}
+                                    //           openKickstarter={openKickstarter}
+                                    //           coinbase={coinbase}
+                                    //           claimingChest={claimingChest}
+                                    //           setClaimingChest={setClaimingChest}
+                                    //           buyNftPopup={buyNftPopup}
+                                    //           chainId={chainId}
+                                    //           image={taikoImages[index]} //RETURN HERE
+                                    //           chain={chain}
+                                    //           key={index}
+                                    //           item={item}
+                                    //           username={username}
+                                    //           // openChest={openChest}
+                                    //           selectedChest={selectedChest}
+                                    //           isPremium={isPremium}
+                                    //           onClaimRewards={(value) => {
+                                    //             console.log("vanar", value);
+                                    //             // setRewardData(value);
+                                    //             setLiveRewardData(value);
+                                    //             onVanarChestClaimed();
+                                    //             showLiveRewardData(value);
+                                    //             setIsActive(item.chestId);
+                                    //             setIsActiveIndex(index + 1);
+                                    //           }}
+                                    //           handleShowRewards={(
+                                    //             value,
+                                    //             value2,
+                                    //           ) => {
+                                    //             showSingleRewardDataVanar(
+                                    //               value,
+                                    //               value2,
+                                    //             );
+                                    //             setIsActive(value);
+                                    //             setIsActiveIndex(index + 1);
+                                    //           }}
+                                    //           onLoadingChest={(value) => {
+                                    //             // setDisable(value);
+                                    //           }}
+                                    //           onChestStatus={(val) => {
+                                    //             setMessage(val);
+                                    //           }}
+                                    //           address={address}
+                                    //           email={email}
+                                    //           rewardTypes={item.chestType?.toLowerCase()}
+                                    //           chestId={item.chestId}
+                                    //           chestIndex={index + 1}
+                                    //           open={item.isOpened}
+                                    //           disableBtn={disable}
+                                    //           isActive={isActive}
+                                    //           isActiveIndex={isActiveIndex}
+                                    //           dummypremiumChests={
+                                    //             dummypremiumChests[index - 10]
+                                    //               ?.closedImg
+                                    //           }
+                                    //         />
+                                    //       ))
+                                    //     : window
+                                    //         .range(0, 19)
+                                    //         .map((item, index) => (
+                                    //           <NewChestItem
+                                    //             closeDaily={onclose}
+                                    //             openKickstarter={openKickstarter}
+                                    //             coinbase={coinbase}
+                                    //             claimingChest={claimingChest}
+                                    //             setClaimingChest={
+                                    //               setClaimingChest
+                                    //             }
+                                    //             buyNftPopup={buyNftPopup}
+                                    //             chainId={chainId}
+                                    //             chain={chain}
+                                    //             key={index}
+                                    //             item={item}
+                                    //             username={username}
+                                    //             image={taikoImages[index]}
+                                    //             // openChest={openChest}
+                                    //             selectedChest={selectedChest}
+                                    //             isPremium={isPremium}
+                                    //             onClaimRewards={(value) => {
+                                    //               // setRewardData(value);
+                                    //               setLiveRewardData(value);
+                                    //               onVanarChestClaimed();
+                                    //               showLiveRewardData(value);
+                                    //               setIsActive(item.chestId);
+                                    //               // setIsActiveIndex(index + 1);
+                                    //             }}
+                                    //             handleShowRewards={(
+                                    //               value,
+                                    //               value2,
+                                    //             ) => {
+                                    //               showSingleRewardDataVanar(
+                                    //                 value,
+                                    //                 value2,
+                                    //               );
+                                    //               setIsActive(value);
+                                    //               // setIsActiveIndex(index + 1);
+                                    //             }}
+                                    //             onLoadingChest={(value) => {
+                                    //               // setDisable(value);
+                                    //             }}
+                                    //             onChestStatus={(val) => {
+                                    //               setMessage(val);
+                                    //             }}
+                                    //             address={address}
+                                    //             email={email}
+                                    //             rewardTypes={
+                                    //               index + 1 <= 10
+                                    //                 ? "standard"
+                                    //                 : "premium"
+                                    //             }
+                                    //             chestId={item.chestId}
+                                    //             chestIndex={index + 1}
+                                    //             open={item.opened}
+                                    //             disableBtn={true}
+                                    //             isActive={isActive}
+                                    //             openChest={() => {
+                                    //               console.log("test");
+                                    //             }}
+                                    //             dummypremiumChests={
+                                    //               dummypremiumChests[index - 10]
+                                    //                 ?.closedImg
+                                    //             }
+                                    //           />
+                                    //         ))
+                                    chain === "sei"
+                                    ? allSeiChests && allSeiChests.length > 0
+                                      ? allSeiChests.map((item, index) => (
+                                          <NewChestItem
+                                            closeDaily={onclose}
+                                            openKickstarter={openKickstarter}
+                                            coinbase={coinbase}
+                                            claimingChest={claimingChest}
+                                            setClaimingChest={setClaimingChest}
+                                            buyNftPopup={buyNftPopup}
+                                            chainId={chainId}
+                                            image={seiImages[index]}
+                                            chain={chain}
+                                            key={index}
+                                            item={item}
+                                            username={username}
+                                            // openChest={openChest}
+                                            selectedChest={selectedChest}
+                                            isPremium={isPremium}
+                                            onClaimRewards={(value) => {
+                                              // setRewardData(value);
+                                              setLiveRewardData(value);
+                                              onSeiChestClaimed();
+                                              showLiveRewardData(value);
+                                              setIsActive(item.chestId);
+                                              setIsActiveIndex(index + 1);
+                                            }}
+                                            handleShowRewards={(
+                                              value,
+                                              value2,
+                                            ) => {
+                                              showSingleRewardDataSei(
+                                                value,
+                                                value2,
+                                              );
+                                              setIsActive(value);
+                                              setIsActiveIndex(index + 1);
+                                            }}
+                                            onLoadingChest={(value) => {
+                                              // setDisable(value);
+                                            }}
+                                            onChestStatus={(val) => {
+                                              setMessage(val);
+                                            }}
+                                            address={address}
+                                            email={email}
+                                            rewardTypes={item.chestType?.toLowerCase()}
+                                            chestId={item.chestId}
+                                            chestIndex={index + 1}
+                                            open={item.isOpened}
+                                            disableBtn={disable}
+                                            isActive={isActive}
+                                            isActiveIndex={isActiveIndex}
+                                            dummypremiumChests={
+                                              dummypremiumChests[index - 10]
+                                                ?.closedImg
+                                            }
+                                          />
+                                        ))
+                                      : window
+                                          .range(0, 19)
+                                          .map((item, index) => (
                                             <NewChestItem
                                               closeDaily={onclose}
                                               openKickstarter={openKickstarter}
@@ -5493,11 +5552,11 @@ const NewDailyBonus = ({
                                               }
                                               buyNftPopup={buyNftPopup}
                                               chainId={chainId}
-                                              image={seiImages[index]}
                                               chain={chain}
                                               key={index}
                                               item={item}
                                               username={username}
+                                              image={seiImages[index]}
                                               // openChest={openChest}
                                               selectedChest={selectedChest}
                                               isPremium={isPremium}
@@ -5507,7 +5566,7 @@ const NewDailyBonus = ({
                                                 onSeiChestClaimed();
                                                 showLiveRewardData(value);
                                                 setIsActive(item.chestId);
-                                                setIsActiveIndex(index + 1);
+                                                // setIsActiveIndex(index + 1);
                                               }}
                                               handleShowRewards={(
                                                 value,
@@ -5518,7 +5577,7 @@ const NewDailyBonus = ({
                                                   value2,
                                                 );
                                                 setIsActive(value);
-                                                setIsActiveIndex(index + 1);
+                                                // setIsActiveIndex(index + 1);
                                               }}
                                               onLoadingChest={(value) => {
                                                 // setDisable(value);
@@ -5528,225 +5587,150 @@ const NewDailyBonus = ({
                                               }}
                                               address={address}
                                               email={email}
-                                              rewardTypes={item.chestType?.toLowerCase()}
+                                              rewardTypes={
+                                                index + 1 <= 10
+                                                  ? "standard"
+                                                  : "premium"
+                                              }
                                               chestId={item.chestId}
                                               chestIndex={index + 1}
-                                              open={item.isOpened}
-                                              disableBtn={disable}
+                                              open={item.opened}
+                                              disableBtn={true}
                                               isActive={isActive}
-                                              isActiveIndex={isActiveIndex}
+                                              openChest={() => {
+                                                console.log("test");
+                                              }}
                                               dummypremiumChests={
                                                 dummypremiumChests[index - 10]
                                                   ?.closedImg
                                               }
                                             />
                                           ))
-                                        : window
-                                            .range(0, 19)
-                                            .map((item, index) => (
-                                              <NewChestItem
-                                                closeDaily={onclose}
-                                                openKickstarter={
-                                                  openKickstarter
-                                                }
-                                                coinbase={coinbase}
-                                                claimingChest={claimingChest}
-                                                setClaimingChest={
-                                                  setClaimingChest
-                                                }
-                                                buyNftPopup={buyNftPopup}
-                                                chainId={chainId}
-                                                chain={chain}
-                                                key={index}
-                                                item={item}
-                                                username={username}
-                                                image={seiImages[index]}
-                                                // openChest={openChest}
-                                                selectedChest={selectedChest}
-                                                isPremium={isPremium}
-                                                onClaimRewards={(value) => {
-                                                  // setRewardData(value);
-                                                  setLiveRewardData(value);
-                                                  onSeiChestClaimed();
-                                                  showLiveRewardData(value);
-                                                  setIsActive(item.chestId);
-                                                  // setIsActiveIndex(index + 1);
-                                                }}
-                                                handleShowRewards={(
+                                    : chain === "skale" &&
+                                        allSkaleChests &&
+                                        allSkaleChests.length > 0
+                                      ? allSkaleChests.map((item, index) => (
+                                          <NewChestItem
+                                            closeDaily={onclose}
+                                            openKickstarter={openKickstarter}
+                                            coinbase={coinbase}
+                                            claimingChest={claimingChest}
+                                            setClaimingChest={setClaimingChest}
+                                            buyNftPopup={buyNftPopup}
+                                            chainId={chainId}
+                                            chain={chain}
+                                            key={index}
+                                            item={item}
+                                            username={username}
+                                            image={skaleImages[index]}
+                                            // openChest={openChest}
+                                            selectedChest={selectedChest}
+                                            isPremium={isPremium}
+                                            onClaimRewards={(value) => {
+                                              setLiveRewardData(value);
+                                              onSkaleChestClaimed();
+                                              showLiveRewardDataSkale(value);
+                                              setIsActive(item.chestId);
+                                              setIsActiveIndex(index + 1);
+                                            }}
+                                            handleShowRewards={(
+                                              value,
+                                              value2,
+                                            ) => {
+                                              showSingleRewardDataSkale(
+                                                value,
+                                                value2,
+                                              );
+                                              setIsActive(value);
+                                              setIsActiveIndex(index + 1);
+                                            }}
+                                            onLoadingChest={(value) => {
+                                              // setDisable(value);
+                                            }}
+                                            onChestStatus={(val) => {
+                                              setMessage(val);
+                                            }}
+                                            address={address}
+                                            email={email}
+                                            rewardTypes={item.chestType?.toLowerCase()}
+                                            chestId={item.chestId}
+                                            chestIndex={index + 1}
+                                            open={item.isOpened}
+                                            disableBtn={disable}
+                                            isActive={isActive}
+                                            isActiveIndex={isActiveIndex}
+                                            dummypremiumChests={
+                                              dummypremiumChests[index - 10]
+                                                ?.closedImg
+                                            }
+                                          />
+                                        ))
+                                      : window
+                                          .range(0, 19)
+                                          .map((item, index) => (
+                                            <NewChestItem
+                                              closeDaily={onclose}
+                                              openKickstarter={openKickstarter}
+                                              coinbase={coinbase}
+                                              claimingChest={claimingChest}
+                                              setClaimingChest={
+                                                setClaimingChest
+                                              }
+                                              buyNftPopup={buyNftPopup}
+                                              chainId={chainId}
+                                              chain={chain}
+                                              key={index}
+                                              item={item}
+                                              username={username}
+                                              image={skaleImages[index]}
+                                              selectedChest={selectedChest}
+                                              isPremium={isPremium}
+                                              onClaimRewards={(value) => {
+                                                // setRewardData(value);
+                                                setLiveRewardData(value);
+                                                onSkaleChestClaimed();
+                                                showLiveRewardData(value);
+                                                setIsActive(item.chestId);
+                                                // setIsActiveIndex(index + 1);
+                                              }}
+                                              handleShowRewards={(
+                                                value,
+                                                value2,
+                                              ) => {
+                                                showSingleRewardData(
                                                   value,
                                                   value2,
-                                                ) => {
-                                                  showSingleRewardDataSei(
-                                                    value,
-                                                    value2,
-                                                  );
-                                                  setIsActive(value);
-                                                  // setIsActiveIndex(index + 1);
-                                                }}
-                                                onLoadingChest={(value) => {
-                                                  // setDisable(value);
-                                                }}
-                                                onChestStatus={(val) => {
-                                                  setMessage(val);
-                                                }}
-                                                address={address}
-                                                email={email}
-                                                rewardTypes={
-                                                  index + 1 <= 10
-                                                    ? "standard"
-                                                    : "premium"
-                                                }
-                                                chestId={item.chestId}
-                                                chestIndex={index + 1}
-                                                open={item.opened}
-                                                disableBtn={true}
-                                                isActive={isActive}
-                                                openChest={() => {
-                                                  console.log("test");
-                                                }}
-                                                dummypremiumChests={
-                                                  dummypremiumChests[index - 10]
-                                                    ?.closedImg
-                                                }
-                                              />
-                                            ))
-                                        : chain === "skale" &&
-                                            allSkaleChests &&
-                                            allSkaleChests.length > 0
-                                          ? allSkaleChests.map(
-                                              (item, index) => (
-                                                <NewChestItem
-                                                  closeDaily={onclose}
-                                                  openKickstarter={
-                                                    openKickstarter
-                                                  }
-                                                  coinbase={coinbase}
-                                                  claimingChest={claimingChest}
-                                                  setClaimingChest={
-                                                    setClaimingChest
-                                                  }
-                                                  buyNftPopup={buyNftPopup}
-                                                  chainId={chainId}
-                                                  chain={chain}
-                                                  key={index}
-                                                  item={item}
-                                                  username={username}
-                                                  image={skaleImages[index]}
-                                                  // openChest={openChest}
-                                                  selectedChest={selectedChest}
-                                                  isPremium={isPremium}
-                                                  onClaimRewards={(value) => {
-                                                    setLiveRewardData(value);
-                                                    onSkaleChestClaimed();
-                                                    showLiveRewardDataSkale(
-                                                      value,
-                                                    );
-                                                    setIsActive(item.chestId);
-                                                    setIsActiveIndex(index + 1);
-                                                  }}
-                                                  handleShowRewards={(
-                                                    value,
-                                                    value2,
-                                                  ) => {
-                                                    showSingleRewardDataSkale(
-                                                      value,
-                                                      value2,
-                                                    );
-                                                    setIsActive(value);
-                                                    setIsActiveIndex(index + 1);
-                                                  }}
-                                                  onLoadingChest={(value) => {
-                                                    // setDisable(value);
-                                                  }}
-                                                  onChestStatus={(val) => {
-                                                    setMessage(val);
-                                                  }}
-                                                  address={address}
-                                                  email={email}
-                                                  rewardTypes={item.chestType?.toLowerCase()}
-                                                  chestId={item.chestId}
-                                                  chestIndex={index + 1}
-                                                  open={item.isOpened}
-                                                  disableBtn={disable}
-                                                  isActive={isActive}
-                                                  isActiveIndex={isActiveIndex}
-                                                  dummypremiumChests={
-                                                    dummypremiumChests[
-                                                      index - 10
-                                                    ]?.closedImg
-                                                  }
-                                                />
-                                              ),
-                                            )
-                                          : window
-                                              .range(0, 19)
-                                              .map((item, index) => (
-                                                <NewChestItem
-                                                  closeDaily={onclose}
-                                                  openKickstarter={
-                                                    openKickstarter
-                                                  }
-                                                  coinbase={coinbase}
-                                                  claimingChest={claimingChest}
-                                                  setClaimingChest={
-                                                    setClaimingChest
-                                                  }
-                                                  buyNftPopup={buyNftPopup}
-                                                  chainId={chainId}
-                                                  chain={chain}
-                                                  key={index}
-                                                  item={item}
-                                                  username={username}
-                                                  image={skaleImages[index]}
-                                                  selectedChest={selectedChest}
-                                                  isPremium={isPremium}
-                                                  onClaimRewards={(value) => {
-                                                    // setRewardData(value);
-                                                    setLiveRewardData(value);
-                                                    onSkaleChestClaimed();
-                                                    showLiveRewardData(value);
-                                                    setIsActive(item.chestId);
-                                                    // setIsActiveIndex(index + 1);
-                                                  }}
-                                                  handleShowRewards={(
-                                                    value,
-                                                    value2,
-                                                  ) => {
-                                                    showSingleRewardData(
-                                                      value,
-                                                      value2,
-                                                    );
-                                                    setIsActive(value);
-                                                    // setIsActiveIndex(index + 1);
-                                                  }}
-                                                  onLoadingChest={(value) => {
-                                                    // setDisable(value);
-                                                  }}
-                                                  onChestStatus={(val) => {
-                                                    setMessage(val);
-                                                  }}
-                                                  address={address}
-                                                  email={email}
-                                                  rewardTypes={
-                                                    index + 1 <= 10
-                                                      ? "standard"
-                                                      : "premium"
-                                                  }
-                                                  chestId={item.chestId}
-                                                  chestIndex={index + 1}
-                                                  open={item.opened}
-                                                  disableBtn={true}
-                                                  isActive={isActive}
-                                                  openChest={() => {
-                                                    console.log("test");
-                                                  }}
-                                                  dummypremiumChests={
-                                                    dummypremiumChests[
-                                                      index - 10
-                                                    ]?.closedImg
-                                                  }
-                                                />
-                                              ))}
+                                                );
+                                                setIsActive(value);
+                                                // setIsActiveIndex(index + 1);
+                                              }}
+                                              onLoadingChest={(value) => {
+                                                // setDisable(value);
+                                              }}
+                                              onChestStatus={(val) => {
+                                                setMessage(val);
+                                              }}
+                                              address={address}
+                                              email={email}
+                                              rewardTypes={
+                                                index + 1 <= 10
+                                                  ? "standard"
+                                                  : "premium"
+                                              }
+                                              chestId={item.chestId}
+                                              chestIndex={index + 1}
+                                              open={item.opened}
+                                              disableBtn={true}
+                                              isActive={isActive}
+                                              openChest={() => {
+                                                console.log("test");
+                                              }}
+                                              dummypremiumChests={
+                                                dummypremiumChests[index - 10]
+                                                  ?.closedImg
+                                              }
+                                            />
+                                          ))}
                       </div>
                     </div>
                     <div className="col-12 px-0 mt-0 mt-lg-3 message-height-wrapper h-auto">
@@ -5895,7 +5879,7 @@ const NewDailyBonus = ({
                                 Taiko Chain
                               </span>
                             </h6>
-                          // ) : chain === "vanar" ? (
+                          ) : // ) : chain === "vanar" ? (
                           //   <h6
                           //     className="loader-text mb-0"
                           //     style={{ color: "#ce5d1b" }}
@@ -5911,7 +5895,7 @@ const NewDailyBonus = ({
                           //       Vanar Chain
                           //     </span>
                           //   </h6>
-                          ) : chain === "core" ? (
+                          chain === "core" ? (
                             <h6
                               className="loader-text mb-0"
                               style={{ color: "#ce5d1b" }}
@@ -8443,25 +8427,25 @@ const NewDailyBonus = ({
                           rewardData.chestId,
                           isActiveIndex - 1,
                         )
-                      // : chain === "vanar"
-                      //   ? showSingleRewardDataVanar(
-                      //       rewardData.chestId,
-                      //       isActiveIndex - 1,
-                      //     )
-                          : chain === "base"
-                            ? showSingleRewardDataBase(
-                                rewardData.chestId,
-                                isActiveIndex - 1,
-                              )
-                            : chain === "sei"
-                              ? showSingleRewardDataSei(
-                                  rewardData.chestId,
-                                  isActiveIndex - 1,
-                                )
-                              : showSingleRewardDataSkale(
-                                  rewardData.chestId,
-                                  isActiveIndex - 1,
-                                );
+                      : // : chain === "vanar"
+                        //   ? showSingleRewardDataVanar(
+                        //       rewardData.chestId,
+                        //       isActiveIndex - 1,
+                        //     )
+                        chain === "base"
+                        ? showSingleRewardDataBase(
+                            rewardData.chestId,
+                            isActiveIndex - 1,
+                          )
+                        : chain === "sei"
+                          ? showSingleRewardDataSei(
+                              rewardData.chestId,
+                              isActiveIndex - 1,
+                            )
+                          : showSingleRewardDataSkale(
+                              rewardData.chestId,
+                              isActiveIndex - 1,
+                            );
             }, 2000);
             return () => clearTimeout(timer);
           }}
