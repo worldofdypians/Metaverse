@@ -7,8 +7,17 @@ import {
   switchChain,
   getConnection,
 } from "@wagmi/core";
+import axios from "axios";
 import { wagmiClient } from "../../wagmiConnectors";
 import "./_dypianheist.scss";
+
+const HEIST_API = "https://worldofdypianswebevents-fmg3f9gwezcvbxgg.westeurope-01.azurewebsites.net/api";
+const HEIST_GET_URL = `${HEIST_API}/DypiansHeistGet?code=4E9XTXrwChMxb3f59-2GPgIMlh1MlnqL3a5u3-RD3uHrAzFu15uzQw%3D%3D`;
+const HEIST_CLAIM_URL = `${HEIST_API}/DypiansHeistClaim?code=ZxL2JXcEtlSPYsGBi5ff7rJn0PUGZFDMz4bjgL5AOxilAzFuQ3qagw%3D%3D`;
+const CLAIM_RETRIES = 6; // backend may not see the tx right away
+const SPIN_MS = 1550;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const APPROVE_CRACKS = 100n; // one-time approval covers 100 cracks (10 days at the daily limit)
 
@@ -36,13 +45,42 @@ const DAILY_CRACKS = 10;
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
-const pickTier = () => {
-  let r = Math.random() * 100;
-  for (const t of TIERS) {
-    if (r < t.w) return t;
-    r -= t.w;
-  }
-  return TIERS[0];
+const num = (...vals) => {
+  const v = vals.find((x) => x !== undefined && x !== null && !isNaN(Number(x)));
+  return v === undefined ? undefined : Number(v);
+};
+
+// Maps a heist entry / claim response from the backend onto one of the TIERS,
+// keeping the amounts the backend actually awarded.
+const toHaul = (raw) => {
+  const h = raw?.reward ?? raw?.heist ?? raw ?? {};
+  const name = String(h.tier ?? h.tierId ?? h.rewardTier ?? h.rewardType ?? h.type ?? "").toLowerCase();
+  const points = num(h.points, h.pointsReward, h.rewardPoints);
+  const stars = num(h.stars, h.starsReward, h.rewardStars);
+  const wod = num(h.usd, h.money, h.cash, h.wod, h.usdReward, h.rewardUsd, h.amount);
+
+  const tier =
+    (name &&
+      TIERS.find((t) => name === t.id || name.replace(/[\s_-]/g, "") === t.tier.toLowerCase().replace(/\s/g, ""))) ||
+    (name && TIERS.find((t) => name.includes(t.id))) ||
+    (wod > 0 && TIERS.find((t) => t.wod > 0)) ||
+    TIERS.find((t) => t.points === points && t.stars === (stars ?? 0)) ||
+    [...TIERS].reverse().find((t) => !t.wod && (points ?? 0) >= t.points) ||
+    TIERS[0];
+
+  return {
+    ...tier,
+    points: points ?? tier.points,
+    stars: stars ?? tier.stars,
+    wod: wod ?? tier.wod,
+    date: h.date ?? h.timestamp ?? h.createdAt ?? h.claimedAt ?? h.time,
+  };
+};
+
+const isTodayUtc = (date) => {
+  if (!date) return true; // no date on the entry: assume the API only returns today's
+  const d = new Date(date);
+  return isNaN(d) || d.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
 };
 
 const untilUtcMidnight = () => {
@@ -90,9 +128,7 @@ const Stat = ({ icon, value, label }) => (
   </div>
 );
 
-// ponytail: the WOD payment (crackVault) is real, but the reward is rolled client-side
-// with pickTier and nothing is credited. Send the tx hash to the backend once the API exists.
-const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
+const DypianHeist = ({ onClose, coinbase, wallet, email, chainId }) => {
   const [phase, setPhase] = useState("idle"); // idle | approving | confirming | spinning | open
   const [dialAngle, setDialAngle] = useState(0);
   const [limit, setLimit] = useState(DAILY_CRACKS);
@@ -119,6 +155,45 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
 
   useEffect(refreshCracks, [coinbase]);
 
+  const fetchHeists = () => {
+    if (!email) return;
+    axios
+      .post(HEIST_GET_URL, { emailAddress: email, chainId: "bnb" })
+      .then(({ data }) => {
+        const hauls = (data?.heists ?? []).map(toHaul);
+        // newest first, if entries carry a date
+        hauls.sort((a, b) => (b.date && a.date ? new Date(b.date) - new Date(a.date) : 0));
+        setHistory(hauls.slice(0, 4));
+        setTake(
+          hauls.filter((h) => isTodayUtc(h.date)).reduce(
+            (s, t) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }),
+            { points: 0, stars: 0, wod: 0 }
+          )
+        );
+      })
+      .catch(console.error);
+  };
+
+  useEffect(fetchHeists, [email]);
+
+  const claimReward = async (transactionHash) => {
+    let lastError;
+    for (let i = 0; i < CLAIM_RETRIES; i++) {
+      try {
+        const { data } = await axios.post(HEIST_CLAIM_URL, { transactionHash, emailAddress: email, chainId: "bnb" });
+        if (data?.result === "false" || data?.result === false) throw new Error(data?.description || data?.message);
+        return data;
+      } catch (e) {
+        lastError = e;
+        const status = e?.response?.status;
+        if (status && status !== 400) break; // only retry while the backend hasn't seen the tx yet
+        await sleep(2000);
+      }
+    }
+    const d = lastError?.response?.data;
+    throw new Error(d?.description || d?.message || lastError?.message || "Reward couldn't be collected");
+  };
+
   useEffect(() => {
     const id = setInterval(() => setCountdown(untilUtcMidnight()), 1000);
     return () => {
@@ -139,9 +214,10 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
     );
 
   const crack = async () => {
-    if (!coinbase || wrongWallet || !left) return;
+    if (!coinbase || !email || wrongWallet || !left) return;
     const heist = window.config.dypians_heist_address;
     const wod = window.config.wod_token_address;
+    let hash;
     try {
       setPhase("confirming");
       const [cost, allowance] = await Promise.all([
@@ -153,8 +229,7 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
         await write(wod, window.TOKEN_ABI, "approve", [heist, cost * APPROVE_CRACKS]);
         setPhase("confirming");
       }
-      await write(heist, window.DYPIANS_HEIST_ABI, "crackVault");
-      // TODO: POST tx hash to backend for the real reward once the API is ready
+      hash = await write(heist, window.DYPIANS_HEIST_ABI, "crackVault");
     } catch (e) {
       console.error(e);
       window.alertify?.error(e?.shortMessage || e?.message);
@@ -165,15 +240,19 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
     refreshCracks();
     setPhase("spinning");
     setDialAngle((a) => a + 1080 + Math.floor(Math.random() * 360));
-    timers.current.push(
-      setTimeout(() => {
-        const t = pickTier();
-        setReward(t);
-        setHistory((h) => [t, ...h].slice(0, 4));
-        setTake((s) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }));
-        setPhase("open");
-      }, 1550)
-    );
+    try {
+      const [data] = await Promise.all([claimReward(hash), sleep(SPIN_MS)]);
+      const t = toHaul(data);
+      setReward(t);
+      setHistory((h) => [t, ...h].slice(0, 4));
+      setTake((s) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }));
+      setPhase("open");
+    } catch (e) {
+      console.error(e);
+      window.alertify?.error(`${e?.message}. Your crack was paid (tx ${hash.slice(0, 10)}...), contact support if the reward doesn't show up.`);
+      setPhase("idle");
+    }
+    fetchHeists();
   };
 
   const onMain = () => {
@@ -191,6 +270,9 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
   } else if (wrongWallet) {
     btnLabel = "WRONG WALLET";
     btnHint = "Use the wallet linked to your game profile";
+  } else if (!email) {
+    btnLabel = "LOADING...";
+    btnHint = "Loading your game profile";
   } else if (wrongChain && !isOpen) {
     btnLabel = "SWITCH TO BNB CHAIN";
     btnHint = "The heist runs on BNB Chain";

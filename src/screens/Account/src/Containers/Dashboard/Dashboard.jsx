@@ -7400,6 +7400,7 @@ function Dashboard({
           <DypianHeist
             coinbase={coinbase}
             wallet={userWallet}
+            email={email}
             chainId={chainId}
             onClose={() => {
               setDypianHeist(false);
