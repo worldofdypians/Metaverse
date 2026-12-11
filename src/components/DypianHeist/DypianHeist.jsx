@@ -12,7 +12,7 @@ import { wagmiClient } from "../../wagmiConnectors";
 import "./_dypianheist.scss";
 
 const HEIST_API = "https://worldofdypianswebevents-fmg3f9gwezcvbxgg.westeurope-01.azurewebsites.net/api";
-const HEIST_GET_URL = `${HEIST_API}/DypiansHeistGet?code=4E9XTXrwChMxb3f59-2GPgIMlh1MlnqL3a5u3-RD3uHrAzFu15uzQw%3D%3D`;
+export const HEIST_GET_URL =`${HEIST_API}/DypiansHeistGet?code=4E9XTXrwChMxb3f59-2GPgIMlh1MlnqL3a5u3-RD3uHrAzFu15uzQw%3D%3D`;
 const HEIST_CLAIM_URL = `${HEIST_API}/DypiansHeistClaim?code=ZxL2JXcEtlSPYsGBi5ff7rJn0PUGZFDMz4bjgL5AOxilAzFuQ3qagw%3D%3D`;
 const CLAIM_RETRIES = 6; // backend may not see the tx right away
 const SPIN_MS = 1550;
@@ -32,7 +32,7 @@ const write = async (address, abi, functionName, args = []) => {
   });
   const receipt = await waitForTransactionReceipt(wagmiClient, { hash, chainId: bsc.id });
   if (receipt.status !== "success") throw new Error("Transaction reverted");
-  return hash;
+  return receipt;
 };
 
 const TIERS = [
@@ -52,7 +52,7 @@ const num = (...vals) => {
 
 // Maps a heist entry / claim response from the backend onto one of the TIERS,
 // keeping the amounts the backend actually awarded.
-const toHaul = (raw) => {
+export const toHaul = (raw) => {
   const h = raw?.reward ?? raw?.heist ?? raw ?? {};
   const name = String(h.tier ?? h.tierId ?? h.rewardTier ?? h.rewardType ?? h.type ?? "").toLowerCase();
   const points = num(h.points, h.pointsReward, h.rewardPoints);
@@ -77,7 +77,7 @@ const toHaul = (raw) => {
   };
 };
 
-const isTodayUtc = (date) => {
+export const isTodayUtc = (date) => {
   if (!date) return true; // no date on the entry: assume the API only returns today's
   const d = new Date(date);
   return isNaN(d) || d.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
@@ -128,14 +128,12 @@ const Stat = ({ icon, value, label }) => (
   </div>
 );
 
-const DypianHeist = ({ onClose, coinbase, wallet, email, chainId }) => {
+const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take, setHistory, setTake, fetchHeists }) => {
   const [phase, setPhase] = useState("idle"); // idle | approving | confirming | spinning | open
   const [dialAngle, setDialAngle] = useState(0);
   const [limit, setLimit] = useState(DAILY_CRACKS);
   const [left, setLeft] = useState(null); // null until read from the contract
-  const [take, setTake] = useState({ points: 0, stars: 0, wod: 0 });
   const [reward, setReward] = useState(null);
-  const [history, setHistory] = useState([]);
   const [countdown, setCountdown] = useState(untilUtcMidnight());
   const timers = useRef([]);
 
@@ -154,27 +152,6 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId }) => {
   };
 
   useEffect(refreshCracks, [coinbase]);
-
-  const fetchHeists = () => {
-    if (!email) return;
-    axios
-      .post(HEIST_GET_URL, { emailAddress: email, chainId: "bnb" })
-      .then(({ data }) => {
-        const hauls = (data?.heists ?? []).map(toHaul);
-        // newest first, if entries carry a date
-        hauls.sort((a, b) => (b.date && a.date ? new Date(b.date) - new Date(a.date) : 0));
-        setHistory(hauls.slice(0, 4));
-        setTake(
-          hauls.filter((h) => isTodayUtc(h.date)).reduce(
-            (s, t) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }),
-            { points: 0, stars: 0, wod: 0 }
-          )
-        );
-      })
-      .catch(console.error);
-  };
-
-  useEffect(fetchHeists, [email]);
 
   const claimReward = async (transactionHash) => {
     let lastError;
@@ -229,7 +206,9 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId }) => {
         await write(wod, window.TOKEN_ABI, "approve", [heist, cost * APPROVE_CRACKS]);
         setPhase("confirming");
       }
-      hash = await write(heist, window.DYPIANS_HEIST_ABI, "crackVault");
+      const receipt = await write(heist, window.DYPIANS_HEIST_ABI, "crackVault");
+      console.log("Heist crack receipt:", receipt);
+      hash = receipt.transactionHash;
     } catch (e) {
       console.error(e);
       window.alertify?.error(e?.shortMessage || e?.message);
@@ -242,6 +221,7 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId }) => {
     setDialAngle((a) => a + 1080 + Math.floor(Math.random() * 360));
     try {
       const [data] = await Promise.all([claimReward(hash), sleep(SPIN_MS)]);
+      console.log("Heist claim response:", data);
       const t = toHaul(data);
       setReward(t);
       setHistory((h) => [t, ...h].slice(0, 4));
