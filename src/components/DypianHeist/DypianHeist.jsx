@@ -52,13 +52,34 @@ const num = (...vals) => {
 
 // Maps a heist entry / claim response from the backend onto one of the TIERS,
 // keeping the amounts the backend actually awarded.
-export const toHaul = (raw) => {
-  const h = raw?.reward ?? raw?.heist ?? raw ?? {};
-  const name = String(h.tier ?? h.tierId ?? h.rewardTier ?? h.rewardType ?? h.type ?? "").toLowerCase();
-  const points = num(h.points, h.pointsReward, h.rewardPoints);
-  const stars = num(h.stars, h.starsReward, h.rewardStars);
-  const wod = num(h.usd, h.money, h.cash, h.wod, h.usdReward, h.rewardUsd, h.amount);
+// Backend shape: { rewards: [{ rewardType: "Points" | "Stars" | <money>, reward: "65598" }] }
+const sumRewards = (rewards) =>
+  rewards.reduce(
+    (s, r) => {
+      const type = String(r?.rewardType ?? "").toLowerCase();
+      const amount = Number(r?.reward) || 0;
+      if (type.includes("point")) s.points += amount;
+      else if (type.includes("star")) s.stars += amount;
+      else s.wod += amount; // money / usd / cash reward
+      return s;
+    },
+    { points: 0, stars: 0, wod: 0 }
+  );
 
+const describe = ({ points, stars, wod }) =>
+  [points && `${fmt(points)} Points`, stars && `${fmt(stars)} Stars`, wod && `$${fmt(wod)}`]
+    .filter(Boolean)
+    .join(" + ") || "-";
+
+export const toHaul = (raw) => {
+  const h = raw?.heist ?? raw ?? {};
+  const name = String(h.tier ?? h.tierId ?? h.rewardTier ?? "").toLowerCase();
+  const fromArray = Array.isArray(h.rewards) ? sumRewards(h.rewards) : null;
+  const points = fromArray ? fromArray.points : num(h.points, h.pointsReward, h.rewardPoints);
+  const stars = fromArray ? fromArray.stars : num(h.stars, h.starsReward, h.rewardStars);
+  const wod = fromArray ? fromArray.wod : num(h.usd, h.money, h.cash, h.wod, h.usdReward, h.rewardUsd, h.amount);
+
+  // pick the tier (colors / background) from the amounts: money = jackpot, else highest tier reached
   const tier =
     (name &&
       TIERS.find((t) => name === t.id || name.replace(/[\s_-]/g, "") === t.tier.toLowerCase().replace(/\s/g, ""))) ||
@@ -68,11 +89,12 @@ export const toHaul = (raw) => {
     [...TIERS].reverse().find((t) => !t.wod && (points ?? 0) >= t.points) ||
     TIERS[0];
 
+  const amounts = { points: points ?? tier.points, stars: stars ?? tier.stars, wod: wod ?? tier.wod };
   return {
     ...tier,
-    points: points ?? tier.points,
-    stars: stars ?? tier.stars,
-    wod: wod ?? tier.wod,
+    ...amounts,
+    desc: describe(amounts),
+    crackNumber: h.crackNumber,
     date: h.date ?? h.timestamp ?? h.createdAt ?? h.claimedAt ?? h.time,
   };
 };
@@ -87,9 +109,9 @@ const untilUtcMidnight = () => {
   const now = new Date();
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   const s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
-  return [s / 3600, (s % 3600) / 60, s % 60]
-    .map((v) => String(Math.floor(v)).padStart(2, "0"))
-    .join(":");
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}h ${String(m).padStart(2, "0")}m`;
 };
 
 const bolts = Array.from({ length: 10 }, (_, i) => {
@@ -136,6 +158,15 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
   const [reward, setReward] = useState(null);
   const [countdown, setCountdown] = useState(untilUtcMidnight());
   const timers = useRef([]);
+  const [selectedCrack, setSelectedCrack] = useState(null); // crackNumber picked from the daily boxes
+  const haulsRef = useRef(null);
+
+  // scroll the picked haul into view inside the list (not the whole page)
+  useEffect(() => {
+    const list = haulsRef.current;
+    const el = list?.querySelector(".dh-haul.selected");
+    if (el) list.scrollTo({ top: el.offsetTop - list.clientHeight / 2 + el.clientHeight / 2, behavior: "smooth" });
+  }, [selectedCrack]);
 
   const refreshCracks = () => {
     if (!coinbase) return;
@@ -224,7 +255,7 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
       console.log("Heist claim response:", data);
       const t = toHaul(data);
       setReward(t);
-      setHistory((h) => [t, ...h].slice(0, 4));
+      setHistory((h) => [t, ...h]);
       setTake((s) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }));
       setPhase("open");
     } catch (e) {
@@ -282,12 +313,11 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
   const btnMuted = busy || wrongWallet || (phase === "idle" && !left && !wrongChain);
 
   const rewardRows = reward
-    ? reward.wod
-      ? [{ icon: <CashIcon />, value: `$${fmt(reward.wod)}`, label: "Rewards" }]
-      : [
-          { icon: <PointsIcon />, value: `+${fmt(reward.points)}`, label: "Points" },
-          ...(reward.stars ? [{ icon: <StarsIcon />, value: `+${fmt(reward.stars)}`, label: "Stars" }] : []),
-        ]
+    ? [
+        reward.points > 0 && { icon: <PointsIcon />, value: `+${fmt(reward.points)}`, label: "Points" },
+        reward.stars > 0 && { icon: <StarsIcon />, value: `+${fmt(reward.stars)}`, label: "Stars" },
+        reward.wod > 0 && { icon: <CashIcon />, value: `$${fmt(reward.wod)}`, label: "Rewards" },
+      ].filter(Boolean)
     : [];
 
   return (
@@ -421,7 +451,11 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
                   {Array.from({ length: limit }, (_, k) => {
                     const done = k < used;
                     return (
-                      <div key={k} className={`dh-day ${done ? "done" : ""} ${k === used ? "today" : ""}`}>
+                      <div
+                        key={k}
+                        className={`dh-day ${done ? "done" : ""} ${k === used ? "today" : ""} ${selectedCrack === k + 1 ? "selected" : ""}`}
+                        onClick={() => done && setSelectedCrack((c) => (c === k + 1 ? null : k + 1))}
+                      >
                         {done && (
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2a1a00" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M5 12l5 5L20 7" />
@@ -436,12 +470,31 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
               <div className="dh-card flex-grow-1">
                 <p className="dh-label">Your recent hauls</p>
                 {history.length === 0 && <p className="dh-muted">Crack the vault to see your hauls here.</p>}
-                {history.map((h, i) => (
-                  <div key={i} className="dh-haul">
+                <div className="dh-hauls" ref={haulsRef}>
+                {history.map((h, i) => {
+                  const selected = !!selectedCrack && h.crackNumber === selectedCrack && isTodayUtc(h.date);
+                  return (
+                  <div
+                    key={i}
+                    className={`dh-haul ${selected ? "selected" : ""}`}
+                    style={selected ? { borderColor: h.color, boxShadow: `0 0 12px ${h.glow}` } : undefined}
+                  >
                     <span style={{ color: h.color, fontWeight: 600 }}>{h.tier}</span>
-                    <span>{h.desc}</span>
+                    <div className="dh-haul-rewards">
+                      {h.points > 0 && (
+                        <span className="dh-haul-reward"><PointsIcon />{fmt(h.points)}</span>
+                      )}
+                      {h.stars > 0 && (
+                        <span className="dh-haul-reward"><StarsIcon />{fmt(h.stars)}</span>
+                      )}
+                      {h.wod > 0 && (
+                        <span className="dh-haul-reward"><CashIcon />${fmt(h.wod)}</span>
+                      )}
+                    </div>
                   </div>
-                ))}
+                  );
+                })}
+                </div>
               </div>
             </section>
           </div>

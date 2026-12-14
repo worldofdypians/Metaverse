@@ -4603,7 +4603,7 @@ function Dashboard({
         const hauls = (data?.heists ?? []).map(toHaul);
         // newest first, if entries carry a date
         hauls.sort((a, b) => (b.date && a.date ? new Date(b.date) - new Date(a.date) : 0));
-        setHeistHistory(hauls.slice(0, 4));
+        setHeistHistory(hauls);
         setHeistTake(
           hauls.filter((h) => isTodayUtc(h.date)).reduce(
             (s, t) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }),
