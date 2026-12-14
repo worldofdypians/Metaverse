@@ -1940,7 +1940,7 @@ const MyProfile = ({
                     <h6 className="dh-tile-title dh-russo mb-0">HEIST GTA VI</h6>
                     <ul className="dh-tile-list mb-0">
                       <li>10 daily cracks</li>
-                      <li>Points, Stars, Rewards</li>
+                      <li>Points &amp; Stars</li>
                       <li>Up to 25,000 points</li>
                     </ul>
                   </div>

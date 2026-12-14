@@ -43,6 +43,12 @@ const TIERS = [
 ];
 const DAILY_CRACKS = 10;
 
+// "What's inside" card
+const INSIDE = [
+  { name: "Leaderboard Points", desc: "20,000 to 80,000 every heist", odds: "100%", color: "#3de0ff" },
+  { name: "Bonus Stars", desc: "100 to 200 Stars", odds: "30%", color: "#f5c542" },
+];
+
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
 const num = (...vals) => {
@@ -349,18 +355,17 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
                 <p className="dh-label">Today's take</p>
                 <Stat icon={<PointsIcon />} value={fmt(take.points)} label="Points" />
                 <Stat icon={<StarsIcon />} value={fmt(take.stars)} label="Stars" />
-                <Stat icon={<CashIcon />} value={`$${fmt(take.wod)}`} label="Rewards" />
               </div>
               <div className="dh-card">
                 <div className="d-flex justify-content-between align-items-baseline">
                   <p className="dh-label">What's inside</p>
                   <span className="dh-muted" style={{ fontSize: 11 }}>Drop rate</span>
                 </div>
-                {TIERS.map((t) => (
-                  <div key={t.id} className="d-flex align-items-center gap-3">
+                {INSIDE.map((t) => (
+                  <div key={t.name} className="d-flex align-items-center gap-3">
                     <div className="dh-tier-bar" style={{ background: t.color, boxShadow: `0 0 10px ${t.color}` }} />
                     <div className="d-flex flex-column flex-grow-1" style={{ minWidth: 0 }}>
-                      <span className="dh-tier-name">{t.tier}</span>
+                      <span className="dh-tier-name">{t.name}</span>
                       <span className="dh-tier-desc">{t.desc}</span>
                     </div>
                     <span className="dh-russo" style={{ fontSize: 14, color: t.color }}>{t.odds}</span>
