@@ -156,7 +156,7 @@ const Stat = ({ icon, value, label }) => (
   </div>
 );
 
-const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take, setHistory, setTake, fetchHeists }) => {
+const DypianHeist = ({ onClose, onConnectWallet, coinbase, wallet, email, chainId, history, take, setHistory, setTake, fetchHeists }) => {
   const [phase, setPhase] = useState("idle"); // idle | approving | confirming | spinning | open
   const [dialAngle, setDialAngle] = useState(0);
   const [limit, setLimit] = useState(DAILY_CRACKS);
@@ -273,6 +273,7 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
   };
 
   const onMain = () => {
+    if (!coinbase) return onConnectWallet?.();
     if (busy || wrongWallet) return;
     if (!isOpen) return wrongChain ? switchToBnb() : crack();
     setPhase("idle");

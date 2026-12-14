@@ -7438,6 +7438,11 @@ function Dashboard({
             setHistory={setHeistHistory}
             setTake={setHeistTake}
             fetchHeists={fetchHeists}
+            onConnectWallet={() => {
+              setDypianHeist(false);
+              window.location.hash = "";
+              handleConnect();
+            }}
             onClose={() => {
               setDypianHeist(false);
               window.location.hash = "";
