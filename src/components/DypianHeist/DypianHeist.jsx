@@ -10,6 +10,10 @@ import {
 import axios from "axios";
 import { wagmiClient } from "../../wagmiConnectors";
 import "./_dypianheist.scss";
+import vaultOpenSfx from "./assets/vaultOpen.wav";
+import vaultRewardSfx from "./assets/vaultReward.wav";
+
+const playSfx = (src) => new Audio(src).play().catch(() => {}); // autoplay can be blocked, never break the flow
 
 const HEIST_API = "https://worldofdypianswebevents-fmg3f9gwezcvbxgg.westeurope-01.azurewebsites.net/api";
 export const HEIST_GET_URL =`${HEIST_API}/DypiansHeistGet?code=4E9XTXrwChMxb3f59-2GPgIMlh1MlnqL3a5u3-RD3uHrAzFu15uzQw%3D%3D`;
@@ -255,6 +259,7 @@ const DypianHeist = ({ onClose, onConnectWallet, coinbase, wallet, email, chainI
     setLeft((l) => l - 1);
     refreshCracks();
     setPhase("spinning");
+    playSfx(vaultOpenSfx);
     setDialAngle((a) => a + 1080 + Math.floor(Math.random() * 360));
     try {
       const [data] = await Promise.all([claimReward(hash), sleep(SPIN_MS)]);
@@ -264,6 +269,7 @@ const DypianHeist = ({ onClose, onConnectWallet, coinbase, wallet, email, chainI
       setHistory((h) => [t, ...h]);
       setTake((s) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }));
       setPhase("open");
+      playSfx(vaultRewardSfx);
     } catch (e) {
       console.error(e);
       window.alertify?.error(`${e?.message}. Your crack was paid (tx ${hash.slice(0, 10)}...), contact support if the reward doesn't show up.`);
