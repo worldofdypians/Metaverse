@@ -1941,7 +1941,7 @@ const MyProfile = ({
                     <ul className="dh-tile-list mb-0">
                       <li>10 daily cracks</li>
                       <li>Points &amp; Stars</li>
-                      <li>Up to 25,000 points</li>
+                      <li>Up to 80,000 points</li>
                     </ul>
                   </div>
                   <div className="dh-tile-ready dh-tile-ready-sm position-relative">Ready</div>

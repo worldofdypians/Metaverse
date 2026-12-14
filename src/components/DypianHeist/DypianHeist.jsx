@@ -484,7 +484,7 @@ const DypianHeist = ({ onClose, coinbase, wallet, email, chainId, history, take,
                     className={`dh-haul ${selected ? "selected" : ""}`}
                     style={selected ? { borderColor: h.color, boxShadow: `0 0 12px ${h.glow}` } : undefined}
                   >
-                    <span style={{ color: h.color, fontWeight: 600 }}>{h.tier}</span>
+                    <span style={{ color: h.color, fontWeight: 600 }}>Heist Score</span>
                     <div className="dh-haul-rewards">
                       {h.points > 0 && (
                         <span className="dh-haul-reward"><PointsIcon />{fmt(h.points)}</span>
