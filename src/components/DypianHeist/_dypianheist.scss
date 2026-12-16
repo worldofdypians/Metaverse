@@ -72,7 +72,7 @@ $muted: #b7b0d8;
   max-width: 1200px;
   // fit the content instead of stretching to 820px
   height: auto;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - 64px);
   border-radius: 24px;
   overflow: hidden;
   background: radial-gradient(120% 70% at 50% 108%, #3a145e 0%, #170d3d 45%, #0a0822 100%);
@@ -117,6 +117,7 @@ $muted: #b7b0d8;
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
+  overflow-x: hidden; // .dh-glow is wider than mobile screens
 
   @media screen and (max-width: 991px) {
     padding: 24px 18px;
@@ -138,6 +139,7 @@ $muted: #b7b0d8;
 
   @media screen and (max-width: 991px) {
     gap: 12px;
+    margin-right: 0;
   }
 }
 
@@ -291,19 +293,65 @@ $muted: #b7b0d8;
   &.done {
     background: $gold;
     border-color: #ffd96b;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+  &.selected {
+    box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(245, 197, 66, 0.8);
+  }
+}
+
+.dh-hauls {
+  position: relative; // offsetTop of each haul is measured from here
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(169, 123, 255, 0.5);
+    border-radius: 4px;
   }
 }
 
 .dh-haul {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 6px;
   padding: 8px 10px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  transition: border-color 0.2s, box-shadow 0.2s;
   font-size: 13px;
   color: #fff;
+}
+.dh-haul-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.dh-haul-reward {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+
+  .dh-logo {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 // ---------- vault ----------

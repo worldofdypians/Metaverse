@@ -7,8 +7,21 @@ import {
   switchChain,
   getConnection,
 } from "@wagmi/core";
+import axios from "axios";
 import { wagmiClient } from "../../wagmiConnectors";
 import "./_dypianheist.scss";
+import vaultOpenSfx from "./assets/vaultOpen.wav";
+import vaultRewardSfx from "./assets/vaultReward.wav";
+
+const playSfx = (src) => new Audio(src).play().catch(() => {}); // autoplay can be blocked, never break the flow
+
+const HEIST_API = "https://worldofdypianswebevents-fmg3f9gwezcvbxgg.westeurope-01.azurewebsites.net/api";
+export const HEIST_GET_URL =`${HEIST_API}/DypiansHeistGet?code=4E9XTXrwChMxb3f59-2GPgIMlh1MlnqL3a5u3-RD3uHrAzFu15uzQw%3D%3D`;
+const HEIST_CLAIM_URL = `${HEIST_API}/DypiansHeistClaim?code=ZxL2JXcEtlSPYsGBi5ff7rJn0PUGZFDMz4bjgL5AOxilAzFuQ3qagw%3D%3D`;
+const CLAIM_RETRIES = 6; // backend may not see the tx right away
+const SPIN_MS = 1550;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const APPROVE_CRACKS = 100n; // one-time approval covers 100 cracks (10 days at the daily limit)
 
@@ -23,7 +36,7 @@ const write = async (address, abi, functionName, args = []) => {
   });
   const receipt = await waitForTransactionReceipt(wagmiClient, { hash, chainId: bsc.id });
   if (receipt.status !== "success") throw new Error("Transaction reverted");
-  return hash;
+  return receipt;
 };
 
 const TIERS = [
@@ -34,24 +47,81 @@ const TIERS = [
 ];
 const DAILY_CRACKS = 10;
 
+// "What's inside" card
+const INSIDE = [
+  { name: "Leaderboard Points", desc: "2,000 to 10,000 every heist", odds: "100%", color: "#3de0ff" },
+  { name: "Bonus Stars", desc: "10 to 100 Stars", odds: "30%", color: "#f5c542" },
+];
+
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
-const pickTier = () => {
-  let r = Math.random() * 100;
-  for (const t of TIERS) {
-    if (r < t.w) return t;
-    r -= t.w;
-  }
-  return TIERS[0];
+const num = (...vals) => {
+  const v = vals.find((x) => x !== undefined && x !== null && !isNaN(Number(x)));
+  return v === undefined ? undefined : Number(v);
+};
+
+// Maps a heist entry / claim response from the backend onto one of the TIERS,
+// keeping the amounts the backend actually awarded.
+// Backend shape: { rewards: [{ rewardType: "Points" | "Stars" | <money>, reward: "65598" }] }
+const sumRewards = (rewards) =>
+  rewards.reduce(
+    (s, r) => {
+      const type = String(r?.rewardType ?? "").toLowerCase();
+      const amount = Number(r?.reward) || 0;
+      if (type.includes("point")) s.points += amount;
+      else if (type.includes("star")) s.stars += amount;
+      else s.wod += amount; // money / usd / cash reward
+      return s;
+    },
+    { points: 0, stars: 0, wod: 0 }
+  );
+
+const describe = ({ points, stars, wod }) =>
+  [points && `${fmt(points)} Points`, stars && `${fmt(stars)} Stars`, wod && `$${fmt(wod)}`]
+    .filter(Boolean)
+    .join(" + ") || "-";
+
+export const toHaul = (raw) => {
+  const h = raw?.heist ?? raw ?? {};
+  const name = String(h.tier ?? h.tierId ?? h.rewardTier ?? "").toLowerCase();
+  const fromArray = Array.isArray(h.rewards) ? sumRewards(h.rewards) : null;
+  const points = fromArray ? fromArray.points : num(h.points, h.pointsReward, h.rewardPoints);
+  const stars = fromArray ? fromArray.stars : num(h.stars, h.starsReward, h.rewardStars);
+  const wod = fromArray ? fromArray.wod : num(h.usd, h.money, h.cash, h.wod, h.usdReward, h.rewardUsd, h.amount);
+
+  // pick the tier (colors / background) from the amounts: money = jackpot, else highest tier reached
+  const tier =
+    (name &&
+      TIERS.find((t) => name === t.id || name.replace(/[\s_-]/g, "") === t.tier.toLowerCase().replace(/\s/g, ""))) ||
+    (name && TIERS.find((t) => name.includes(t.id))) ||
+    (wod > 0 && TIERS.find((t) => t.wod > 0)) ||
+    TIERS.find((t) => t.points === points && t.stars === (stars ?? 0)) ||
+    [...TIERS].reverse().find((t) => !t.wod && (points ?? 0) >= t.points) ||
+    TIERS[0];
+
+  const amounts = { points: points ?? tier.points, stars: stars ?? tier.stars, wod: wod ?? tier.wod };
+  return {
+    ...tier,
+    ...amounts,
+    desc: describe(amounts),
+    crackNumber: h.crackNumber,
+    date: h.date ?? h.timestamp ?? h.createdAt ?? h.claimedAt ?? h.time,
+  };
+};
+
+export const isTodayUtc = (date) => {
+  if (!date) return true; // no date on the entry: assume the API only returns today's
+  const d = new Date(date);
+  return isNaN(d) || d.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
 };
 
 const untilUtcMidnight = () => {
   const now = new Date();
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   const s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
-  return [s / 3600, (s % 3600) / 60, s % 60]
-    .map((v) => String(Math.floor(v)).padStart(2, "0"))
-    .join(":");
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}h ${String(m).padStart(2, "0")}m`;
 };
 
 const bolts = Array.from({ length: 10 }, (_, i) => {
@@ -90,18 +160,23 @@ const Stat = ({ icon, value, label }) => (
   </div>
 );
 
-// ponytail: the WOD payment (crackVault) is real, but the reward is rolled client-side
-// with pickTier and nothing is credited. Send the tx hash to the backend once the API exists.
-const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
+const DypianHeist = ({ onClose, onConnectWallet, coinbase, wallet, email, chainId, history, take, setHistory, setTake, fetchHeists }) => {
   const [phase, setPhase] = useState("idle"); // idle | approving | confirming | spinning | open
   const [dialAngle, setDialAngle] = useState(0);
   const [limit, setLimit] = useState(DAILY_CRACKS);
   const [left, setLeft] = useState(null); // null until read from the contract
-  const [take, setTake] = useState({ points: 0, stars: 0, wod: 0 });
   const [reward, setReward] = useState(null);
-  const [history, setHistory] = useState([]);
   const [countdown, setCountdown] = useState(untilUtcMidnight());
   const timers = useRef([]);
+  const [selectedCrack, setSelectedCrack] = useState(null); // crackNumber picked from the daily boxes
+  const haulsRef = useRef(null);
+
+  // scroll the picked haul into view inside the list (not the whole page)
+  useEffect(() => {
+    const list = haulsRef.current;
+    const el = list?.querySelector(".dh-haul.selected");
+    if (el) list.scrollTo({ top: el.offsetTop - list.clientHeight / 2 + el.clientHeight / 2, behavior: "smooth" });
+  }, [selectedCrack]);
 
   const refreshCracks = () => {
     if (!coinbase) return;
@@ -118,6 +193,24 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
   };
 
   useEffect(refreshCracks, [coinbase]);
+
+  const claimReward = async (transactionHash) => {
+    let lastError;
+    for (let i = 0; i < CLAIM_RETRIES; i++) {
+      try {
+        const { data } = await axios.post(HEIST_CLAIM_URL, { transactionHash, emailAddress: email, chainId: "bnb" });
+        if (data?.result === "false" || data?.result === false) throw new Error(data?.description || data?.message);
+        return data;
+      } catch (e) {
+        lastError = e;
+        const status = e?.response?.status;
+        if (status && status !== 400) break; // only retry while the backend hasn't seen the tx yet
+        await sleep(2000);
+      }
+    }
+    const d = lastError?.response?.data;
+    throw new Error(d?.description || d?.message || lastError?.message || "Reward couldn't be collected");
+  };
 
   useEffect(() => {
     const id = setInterval(() => setCountdown(untilUtcMidnight()), 1000);
@@ -139,9 +232,10 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
     );
 
   const crack = async () => {
-    if (!coinbase || wrongWallet || !left) return;
+    if (!coinbase || !email || wrongWallet || !left) return;
     const heist = window.config.dypians_heist_address;
     const wod = window.config.wod_token_address;
+    let hash;
     try {
       setPhase("confirming");
       const [cost, allowance] = await Promise.all([
@@ -153,8 +247,9 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
         await write(wod, window.TOKEN_ABI, "approve", [heist, cost * APPROVE_CRACKS]);
         setPhase("confirming");
       }
-      await write(heist, window.DYPIANS_HEIST_ABI, "crackVault");
-      // TODO: POST tx hash to backend for the real reward once the API is ready
+      const receipt = await write(heist, window.DYPIANS_HEIST_ABI, "crackVault");
+      console.log("Heist crack receipt:", receipt);
+      hash = receipt.transactionHash;
     } catch (e) {
       console.error(e);
       window.alertify?.error(e?.shortMessage || e?.message);
@@ -164,19 +259,27 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
     setLeft((l) => l - 1);
     refreshCracks();
     setPhase("spinning");
+    playSfx(vaultOpenSfx);
     setDialAngle((a) => a + 1080 + Math.floor(Math.random() * 360));
-    timers.current.push(
-      setTimeout(() => {
-        const t = pickTier();
-        setReward(t);
-        setHistory((h) => [t, ...h].slice(0, 4));
-        setTake((s) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }));
-        setPhase("open");
-      }, 1550)
-    );
+    try {
+      const [data] = await Promise.all([claimReward(hash), sleep(SPIN_MS)]);
+      console.log("Heist claim response:", data);
+      const t = toHaul(data);
+      setReward(t);
+      setHistory((h) => [t, ...h]);
+      setTake((s) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }));
+      setPhase("open");
+      playSfx(vaultRewardSfx);
+    } catch (e) {
+      console.error(e);
+      window.alertify?.error(`${e?.message}. Your crack was paid (tx ${hash.slice(0, 10)}...), contact support if the reward doesn't show up.`);
+      setPhase("idle");
+    }
+    fetchHeists();
   };
 
   const onMain = () => {
+    if (!coinbase) return onConnectWallet?.();
     if (busy || wrongWallet) return;
     if (!isOpen) return wrongChain ? switchToBnb() : crack();
     setPhase("idle");
@@ -191,6 +294,9 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
   } else if (wrongWallet) {
     btnLabel = "WRONG WALLET";
     btnHint = "Use the wallet linked to your game profile";
+  } else if (!email) {
+    btnLabel = "LOADING...";
+    btnHint = "Loading your game profile";
   } else if (wrongChain && !isOpen) {
     btnLabel = "SWITCH TO BNB CHAIN";
     btnHint = "The heist runs on BNB Chain";
@@ -220,12 +326,11 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
   const btnMuted = busy || wrongWallet || (phase === "idle" && !left && !wrongChain);
 
   const rewardRows = reward
-    ? reward.wod
-      ? [{ icon: <CashIcon />, value: `$${fmt(reward.wod)}`, label: "Rewards" }]
-      : [
-          { icon: <PointsIcon />, value: `+${fmt(reward.points)}`, label: "Points" },
-          ...(reward.stars ? [{ icon: <StarsIcon />, value: `+${fmt(reward.stars)}`, label: "Stars" }] : []),
-        ]
+    ? [
+        reward.points > 0 && { icon: <PointsIcon />, value: `+${fmt(reward.points)}`, label: "Points" },
+        reward.stars > 0 && { icon: <StarsIcon />, value: `+${fmt(reward.stars)}`, label: "Stars" },
+        reward.wod > 0 && { icon: <CashIcon />, value: `$${fmt(reward.wod)}`, label: "Rewards" },
+      ].filter(Boolean)
     : [];
 
   return (
@@ -257,18 +362,17 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
                 <p className="dh-label">Today's take</p>
                 <Stat icon={<PointsIcon />} value={fmt(take.points)} label="Points" />
                 <Stat icon={<StarsIcon />} value={fmt(take.stars)} label="Stars" />
-                <Stat icon={<CashIcon />} value={`$${fmt(take.wod)}`} label="Rewards" />
               </div>
               <div className="dh-card">
                 <div className="d-flex justify-content-between align-items-baseline">
                   <p className="dh-label">What's inside</p>
                   <span className="dh-muted" style={{ fontSize: 11 }}>Drop rate</span>
                 </div>
-                {TIERS.map((t) => (
-                  <div key={t.id} className="d-flex align-items-center gap-3">
+                {INSIDE.map((t) => (
+                  <div key={t.name} className="d-flex align-items-center gap-3">
                     <div className="dh-tier-bar" style={{ background: t.color, boxShadow: `0 0 10px ${t.color}` }} />
                     <div className="d-flex flex-column flex-grow-1" style={{ minWidth: 0 }}>
-                      <span className="dh-tier-name">{t.tier}</span>
+                      <span className="dh-tier-name">{t.name}</span>
                       <span className="dh-tier-desc">{t.desc}</span>
                     </div>
                     <span className="dh-russo" style={{ fontSize: 14, color: t.color }}>{t.odds}</span>
@@ -359,7 +463,11 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
                   {Array.from({ length: limit }, (_, k) => {
                     const done = k < used;
                     return (
-                      <div key={k} className={`dh-day ${done ? "done" : ""} ${k === used ? "today" : ""}`}>
+                      <div
+                        key={k}
+                        className={`dh-day ${done ? "done" : ""} ${k === used ? "today" : ""} ${selectedCrack === k + 1 ? "selected" : ""}`}
+                        onClick={() => done && setSelectedCrack((c) => (c === k + 1 ? null : k + 1))}
+                      >
                         {done && (
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2a1a00" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M5 12l5 5L20 7" />
@@ -374,12 +482,31 @@ const DypianHeist = ({ onClose, coinbase, wallet, chainId }) => {
               <div className="dh-card flex-grow-1">
                 <p className="dh-label">Your recent hauls</p>
                 {history.length === 0 && <p className="dh-muted">Crack the vault to see your hauls here.</p>}
-                {history.map((h, i) => (
-                  <div key={i} className="dh-haul">
-                    <span style={{ color: h.color, fontWeight: 600 }}>{h.tier}</span>
-                    <span>{h.desc}</span>
+                <div className="dh-hauls" ref={haulsRef}>
+                {history.map((h, i) => {
+                  const selected = !!selectedCrack && h.crackNumber === selectedCrack && isTodayUtc(h.date);
+                  return (
+                  <div
+                    key={i}
+                    className={`dh-haul ${selected ? "selected" : ""}`}
+                    style={selected ? { borderColor: h.color, boxShadow: `0 0 12px ${h.glow}` } : undefined}
+                  >
+                    <span style={{ color: h.color, fontWeight: 600 }}>Heist Score</span>
+                    <div className="dh-haul-rewards">
+                      {h.points > 0 && (
+                        <span className="dh-haul-reward"><PointsIcon />{fmt(h.points)}</span>
+                      )}
+                      {h.stars > 0 && (
+                        <span className="dh-haul-reward"><StarsIcon />{fmt(h.stars)}</span>
+                      )}
+                      {h.wod > 0 && (
+                        <span className="dh-haul-reward"><CashIcon />${fmt(h.wod)}</span>
+                      )}
+                    </div>
                   </div>
-                ))}
+                  );
+                })}
+                </div>
               </div>
             </section>
           </div>
