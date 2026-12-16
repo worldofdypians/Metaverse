@@ -49,8 +49,8 @@ const DAILY_CRACKS = 10;
 
 // "What's inside" card
 const INSIDE = [
-  { name: "Leaderboard Points", desc: "20,000 to 80,000 every heist", odds: "100%", color: "#3de0ff" },
-  { name: "Bonus Stars", desc: "100 to 200 Stars", odds: "30%", color: "#f5c542" },
+  { name: "Leaderboard Points", desc: "2,000 to 10,000 every heist", odds: "100%", color: "#3de0ff" },
+  { name: "Bonus Stars", desc: "10 to 100 Stars", odds: "30%", color: "#f5c542" },
 ];
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
