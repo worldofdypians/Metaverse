@@ -72,7 +72,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { setUserProgress } from "../../../../../redux/slices/userSlice";
 import { useQuery as useReactQuery } from "@tanstack/react-query";
 import { fighters } from "../../../../../components/BattlePopup/battleInfo";
-import DypianHeist from "../../../../../components/DypianHeist/DypianHeist";
+import DypianHeist, {
+  HEIST_GET_URL,
+  toHaul,
+  isTodayUtc,
+} from "../../../../../components/DypianHeist/DypianHeist";
 
 const StyledTextField = styled(TextField)({
   "& label.Mui-focused": {
@@ -312,6 +316,8 @@ function Dashboard({
   const [booster, setBooster] = useState(false);
   const [battlePopup, setbattlePopup] = useState(false);
   const [dypianHeist, setDypianHeist] = useState(false);
+  const [heistHistory, setHeistHistory] = useState([]);
+  const [heistTake, setHeistTake] = useState({ points: 0, stars: 0, wod: 0 });
 
   const [tooltip, setTooltip] = useState(false);
 
@@ -4302,6 +4308,31 @@ function Dashboard({
     }
   }, [email]);
 
+  const fetchHeists = () => {
+    if (!email) {
+      setHeistHistory([]);
+      setHeistTake({ points: 0, stars: 0, wod: 0 });
+      return;
+    }
+    axios
+      .post(HEIST_GET_URL, { emailAddress: email, chainId: "bnb" })
+      .then(({ data }) => {
+        const hauls = (data?.heists ?? []).map(toHaul);
+        // newest first, if entries carry a date
+        hauls.sort((a, b) => (b.date && a.date ? new Date(b.date) - new Date(a.date) : 0));
+        setHeistHistory(hauls);
+        setHeistTake(
+          hauls.filter((h) => isTodayUtc(h.date)).reduce(
+            (s, t) => ({ points: s.points + t.points, stars: s.stars + t.stars, wod: s.wod + t.wod }),
+            { points: 0, stars: 0, wod: 0 }
+          )
+        );
+      })
+      .catch(console.error);
+  };
+
+  useEffect(fetchHeists, [email]);
+
   useEffect(() => {
     if (dataFetchedRef2.current) return;
 
@@ -6993,7 +7024,18 @@ function Dashboard({
           <DypianHeist
             coinbase={coinbase}
             wallet={userWallet}
+            email={email}
             chainId={chainId}
+            history={heistHistory}
+            take={heistTake}
+            setHistory={setHeistHistory}
+            setTake={setHeistTake}
+            fetchHeists={fetchHeists}
+            onConnectWallet={() => {
+              setDypianHeist(false);
+              window.location.hash = "";
+              handleConnect();
+            }}
             onClose={() => {
               setDypianHeist(false);
               window.location.hash = "";
